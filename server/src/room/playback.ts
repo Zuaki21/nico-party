@@ -13,6 +13,8 @@ const LIST_LIMIT = 150;
 export const START_DELAY_MS = 3000;
 /** 動画の開始からこの時間は、自動送り（動画の終了）を受け付けない */
 const AUTO_NEXT_GUARD_MS = 3000;
+/** 操作した画面が添えた時刻を使うのは、受け取った時刻からこれだけ前まで。もっと古ければ、時計合わせの失敗とみなす */
+export const MAX_CONTROL_DELAY_MS = 5000;
 
 /** 部屋の再生状態・これから再生する動画・視聴済みの動画 */
 export interface Snapshot {
@@ -97,17 +99,26 @@ export function startItem(s: PlaybackState, item: QueueItem | null, by: Actor, d
   return stamp(next, by, d.now, item ? START_DELAY_MS : 0);
 }
 
+/**
+ * 操作の再生位置の基準にする時刻。画面が添えた時刻 (at) が、受け取った時刻より未来でも古すぎもしなければ使う。
+ * それ以外（添えられていないときも）は、受け取った時刻
+ */
+function controlTime(at: number | undefined, now: number) {
+  return at !== undefined && at <= now && now - at <= MAX_CONTROL_DELAY_MS ? at : now;
+}
+
 /** シーク・再生・一時停止。動画が切り替わった直後に届いた、前の動画への操作は捨てる（null） */
 export function control(
   s: PlaybackState,
-  msg: { itemId: string; playing: boolean; position: number },
+  msg: { itemId: string; playing: boolean; position: number; at?: number },
   by: Actor,
   d: Deps,
 ): PlaybackState | null {
   if (!s.current || s.current.id !== msg.itemId) return null;
   // 動画の長さを超える位置は、長さに丸める（壊れたプレイヤーの値で、位置が飛ばないように）
   const max = s.current.length && s.current.length > 0 ? s.current.length : Infinity;
-  return stamp({ ...s, playing: msg.playing, position: Math.min(max, Math.max(0, msg.position)) }, by, d.now);
+  const next = { ...s, playing: msg.playing, position: Math.min(max, Math.max(0, msg.position)) };
+  return stamp(next, by, controlTime(msg.at, d.now));
 }
 
 /** リピート・シャッフルの切り替え。再生位置の基準 (updatedAt) は変えない。何も変わらないなら null */

@@ -51,7 +51,7 @@
   "   900 player.mute false",
   "   900 cover false",
   " 10000 USER seek 70",
-  " 10150 send {\"t\":\"control\",\"itemId\":\"i1\",\"playing\":true,\"position\":70.15}",
+  " 10150 send {\"t\":\"control\",\"itemId\":\"i1\",\"playing\":true,\"position\":70.15,\"at\":1010150}",
   " 12000 player.seek 42.00",
   "END mutedRestored=true cover=false timersAfterDispose=0 listenersAfterDispose=0"
  ],
@@ -76,7 +76,7 @@
   "   900 player.mute false",
   "   900 cover false",
   " 10000 USER pause",
-  " 10150 send {\"t\":\"control\",\"itemId\":\"i1\",\"playing\":false,\"position\":39.9}",
+  " 10150 send {\"t\":\"control\",\"itemId\":\"i1\",\"playing\":false,\"position\":39.9,\"at\":1010150}",
   " 12000 player.seek 42.00",
   " 12000 player.play",
   "END mutedRestored=true cover=false timersAfterDispose=0 listenersAfterDispose=0"
@@ -102,10 +102,10 @@
   "   900 player.mute false",
   "   900 cover false",
   " 10000 USER seek 55",
-  " 10150 send {\"t\":\"control\",\"itemId\":\"i1\",\"playing\":true,\"position\":55.15}",
+  " 10150 send {\"t\":\"control\",\"itemId\":\"i1\",\"playing\":true,\"position\":55.15,\"at\":1010150}",
   " 12000 player.seek 42.00",
   " 18000 USER seek 80",
-  " 18150 send {\"t\":\"control\",\"itemId\":\"i1\",\"playing\":true,\"position\":80.15}",
+  " 18150 send {\"t\":\"control\",\"itemId\":\"i1\",\"playing\":true,\"position\":80.15,\"at\":1018150}",
   " 20000 player.seek 50.00",
   "END mutedRestored=true cover=false timersAfterDispose=0 listenersAfterDispose=0"
  ],
@@ -141,7 +141,7 @@
   "   900 player.mute false",
   "   900 cover false",
   " 10000 USER seek 70",
-  " 10150 send {\"t\":\"control\",\"itemId\":\"i1\",\"playing\":true,\"position\":70.15}",
+  " 10150 send {\"t\":\"control\",\"itemId\":\"i1\",\"playing\":true,\"position\":70.15,\"at\":1010150}",
   " 11700 player.seek 21.50",
   "END mutedRestored=true cover=false timersAfterDispose=0 listenersAfterDispose=0"
  ],
@@ -426,7 +426,7 @@
   "   900 player.mute false",
   "   900 cover false",
   " 10000 USER seek 70",
-  " 10150 send {\"t\":\"control\",\"itemId\":\"i1\",\"playing\":true,\"position\":70.15}",
+  " 10150 send {\"t\":\"control\",\"itemId\":\"i1\",\"playing\":true,\"position\":70.15,\"at\":1010150}",
   " 12000 player.seek 42.00",
   "END mutedRestored=true cover=false timersAfterDispose=0 listenersAfterDispose=0"
  ],
@@ -441,7 +441,7 @@
   "  1300 player.mute false",
   "  1300 cover false",
   "  8000 USER play",
-  "  8150 send {\"t\":\"control\",\"itemId\":\"i1\",\"playing\":true,\"position\":45.5}",
+  "  8150 send {\"t\":\"control\",\"itemId\":\"i1\",\"playing\":true,\"position\":45.5,\"at\":1008150}",
   " 10000 player.seek 45.00",
   " 10000 player.pause",
   "END mutedRestored=true cover=false timersAfterDispose=0 listenersAfterDispose=0"
@@ -680,6 +680,19 @@
   "  2100 player.pause",
   "  8000 player.seek 45.00",
   "  8000 player.pause",
+  "END mutedRestored=true cover=false timersAfterDispose=0 listenersAfterDispose=0"
+ ],
+ "サーバーとの時計のずれがあるときのユーザー操作（時刻はサーバーの時計で送る）": [
+  "     0 player.load sm1",
+  "   300 cover true",
+  "   300 player.mute true",
+  "   300 player.play",
+  "   500 player.seek 30.50",
+  "   900 player.mute false",
+  "   900 cover false",
+  " 10000 USER seek 70",
+  " 10150 send {\"t\":\"control\",\"itemId\":\"i1\",\"playing\":true,\"position\":70.15,\"at\":1015150}",
+  " 12000 player.seek 42.00",
   "END mutedRestored=true cover=false timersAfterDispose=0 listenersAfterDispose=0"
  ]
 }

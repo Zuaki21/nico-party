@@ -340,6 +340,10 @@ Object.assign(scenarios, {
   '一時停止の命令が無視される一時停止の部屋への途中参加': ({ clock, engine, state, player }) => {
     player.ignorePause = true; engine.update(state({ playing: false, position: 45 })); clock.advance(8000);
   },
+  'サーバーとの時計のずれがあるときのユーザー操作（時刻はサーバーの時計で送る）': ({ clock, engine, state, player, iframe, offset }) => {
+    offset.v = 5000; engine.update(state({ position: 30 })); clock.advance(10000);
+    iframe.fire('pointerenter'); player.userSeek(70); clock.advance(2500);
+  },
 });
 
 const out = {};

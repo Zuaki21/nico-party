@@ -56,8 +56,9 @@ const MAX_MESSAGE_LENGTH = 4096;
 /** 位置が、再生しているはずの位置から離れていれば、シーク（再生・一時停止の切り替えだけなら違う） */
 const SEEK_THRESHOLD_S = 2;
 function isSeek(before: PlaybackState, after: PlaybackState): boolean {
-  // 動画の切り替え直後は、updatedAt が少し先の時刻（その時刻に再生開始）になっている
-  const elapsed = before.playing ? Math.max(0, Date.now() - before.updatedAt) / 1000 : 0;
+  // 操作後の位置と同じ時刻 (after.updatedAt) で比べる。
+  // 動画の切り替え直後は、before.updatedAt が少し先の時刻（その時刻に再生開始）になっている
+  const elapsed = before.playing ? Math.max(0, after.updatedAt - before.updatedAt) / 1000 : 0;
   return Math.abs(after.position - (before.position + elapsed)) > SEEK_THRESHOLD_S;
 }
 

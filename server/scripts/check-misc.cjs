@@ -53,6 +53,9 @@ test('検証: 数値は有限で範囲内だけ（NaN・Infinity・巨大な値�
   assert.deepEqual(parseClientMsg(ok), ok);
   for (const position of [NaN, Infinity, 86_401, '10']) assert.equal(parseClientMsg({ ...ok, position }), null);
   assert.equal(parseClientMsg({ ...ok, playing: 'true' }), null);
+  // 時刻 (at) は省略できる。形がおかしければ、操作は捨てずに at だけ外す
+  assert.deepEqual(parseClientMsg({ ...ok, at: 1_700_000_000_000 }), { ...ok, at: 1_700_000_000_000 });
+  for (const at of [NaN, Infinity, 1e16, '10', null]) assert.deepEqual(parseClientMsg({ ...ok, at }), ok);
   assert.equal(parseClientMsg({ t: 'move', id: 'a', index: NaN }), null);
   assert.equal(parseClientMsg({ t: 'move', id: 'a', index: 10_001 }), null);
   assert.deepEqual(parseClientMsg({ t: 'move', id: 'a', index: 3 }), { t: 'move', id: 'a', index: 3 });

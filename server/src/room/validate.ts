@@ -20,7 +20,13 @@ export function parseClientMsg(raw: unknown): ClientMsg | null {
       };
     case 'control':
       if (!str(m.itemId, 64) || typeof m.playing !== 'boolean' || !num(m.position, 86_400)) return null;
-      return { t: 'control', itemId: m.itemId, playing: m.playing, position: m.position };
+      return {
+        t: 'control',
+        itemId: m.itemId,
+        playing: m.playing,
+        position: m.position,
+        ...(num(m.at, 1e15) ? { at: m.at } : {}),
+      };
     case 'enqueue':
       return str(m.url, 500) ? { t: 'enqueue', url: m.url } : null;
     case 'remove':

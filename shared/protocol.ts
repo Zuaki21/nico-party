@@ -48,7 +48,11 @@ export interface PlaybackState {
 export type ClientMsg =
   /** clientId: ページを開いている間は変わらない ID（再接続しても同じメンバーとして扱う） */
   | { t: 'join'; name: string; clientId?: string }
-  | { t: 'control'; itemId: string; playing: boolean; position: number }
+  /**
+   * シーク・再生・一時停止。at は position を読み取った時刻（サーバーの時計に換算した ms）。
+   * 反映の前から開いたままの画面は送ってこないので、省略できる（サーバーが受け取った時刻を使う）
+   */
+  | { t: 'control'; itemId: string; playing: boolean; position: number; at?: number }
   | { t: 'enqueue'; url: string }
   | { t: 'remove'; id: string }
   /** id の動画を、視聴済み + 再生中 + キューを並べたリストの index 番目に移動する */

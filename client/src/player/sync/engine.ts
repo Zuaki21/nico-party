@@ -348,7 +348,8 @@ export class SyncEngine {
     // 部屋の状態と一致しているなら送らない（同期による変化のエコー等）
     if (playing === s.playing && Math.abs(position - Math.max(0, expected)) < APPLY_THRESHOLD) return;
     this.local.hold();
-    this.send({ t: 'control', itemId: s.current.id, playing, position });
+    // 位置と一緒に、その位置だった時刻も送る（サーバーに届くまでの時間の分、他の人の位置が遅れないように）
+    this.send({ t: 'control', itemId: s.current.id, playing, position, at: Math.round(this.serverNow()) });
   }
 
   /** 動画が最後まで再生されたので次へ進める（1曲リピートならサーバーが同じ動画を繰り返す） */

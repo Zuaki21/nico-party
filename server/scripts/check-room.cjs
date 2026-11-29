@@ -352,6 +352,10 @@ test('通知: シーク・動画の切り替え・削除は、操作した人の
   await send(room, A, { t: 'control', itemId: 'a', playing: true, position: 15 });
   await send(room, A, { t: 'control', itemId: 'a', playing: false, position: 15 });
   assert.equal(notices(B).length, 0, '再生・一時停止はシークではない');
+  await send(room, A, { t: 'control', itemId: 'a', playing: true, position: 15 });
+  advance(3000); // 一時停止した時刻の 3 秒後に届いても、添えられた時刻で比べるのでシークにならない
+  await send(room, A, { t: 'control', itemId: 'a', playing: false, position: 15, at: Date.now() - 3000 });
+  assert.equal(notices(B).length, 0, '届くのが遅れただけの操作はシークではない');
   await send(room, A, { t: 'control', itemId: 'a', playing: false, position: 300 });
   assert.deepEqual(notices(B).map((m) => m.ev), [{ k: 'seek', position: 300 }]);
   assert.equal(notices(B)[0].by.name, '名前u1');

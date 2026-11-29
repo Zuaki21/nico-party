@@ -142,6 +142,17 @@ test('操作: 古い動画への操作は捨て、位置は 0 以上にそろえ
   assert.equal(c.updatedAt, NOW);
 });
 
+test('操作: 添えられた時刻を基準にする。未来・古すぎる値・省略は、受け取った時刻', () => {
+  const s = state({ current: item('a') });
+  const stampOf = (at) => pb.control(s, { itemId: 'a', playing: true, position: 5, at }, by, deps()).updatedAt;
+  assert.equal(stampOf(NOW - 300), NOW - 300);
+  assert.equal(stampOf(NOW), NOW);
+  assert.equal(stampOf(NOW - pb.MAX_CONTROL_DELAY_MS), NOW - pb.MAX_CONTROL_DELAY_MS);
+  assert.equal(stampOf(NOW - pb.MAX_CONTROL_DELAY_MS - 1), NOW);
+  assert.equal(stampOf(NOW + 1), NOW);
+  assert.equal(stampOf(undefined), NOW);
+});
+
 test('モード: 指定したものだけ変える。再生位置の基準は変えない', () => {
   const s = state({ updatedAt: 42, repeat: 'off', shuffle: false });
   const c = pb.setMode(s, { shuffle: true });
