@@ -17,8 +17,10 @@
 3. main に push する
 4. **画面**: `client/` が変わっていて確認がすべて通ると、GitHub Actions（`check` の `deploy-client`）が Cloudflare に反映する。
    リポジトリの Secrets に `CLOUDFLARE_API_TOKEN` と `CLOUDFLARE_ACCOUNT_ID` が要る。手元から出すときは `cd client && npm run deploy`
-5. **サーバー**（変更があるときだけ）: `deploy/oci/docker-compose.yml`（サーバー本体 + cloudflared）をビルドし直して入れ替える。
-   今の本番は OCI の VM 上の Coolify で、Coolify からデプロイする（Webhook は使っていないので、push だけでは反映されない）
+5. **サーバー**: 本番は OCI の VM 上の Coolify で、`deploy/oci/docker-compose.yml`（サーバー本体 + cloudflared）を動かしている。
+   VM が5分ごとに GitHub を確認し、`check` の `server` ジョブが通っていて `server/` か `deploy/oci/` が変わっていれば、
+   Coolify にビルドし直して入れ替えるよう依頼する（手で出すときは Coolify の画面からデプロイする）。
+   画面と同時に変える場合は、画面が先に反映されても動くようにする
 
 部屋は、サーバーが停止するときに `/data/rooms.json` に書き出され、起動後に部屋へ最初に接続が来たときに読み込まれる
 （まだ誰も戻っていない前の部屋も残す。書き出してから 1 日たった部屋は捨てる）。
