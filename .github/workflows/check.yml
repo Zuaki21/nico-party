@@ -1,10 +1,12 @@
-# push と Pull Request のたびに、確認用のコマンド（docs/development.md）と、本番用のビルドを流す
+# push と Pull Request のたびに、確認用のコマンド（docs/development.md）と、本番用のビルドを流す。
+# main への push で client/ が変わり、確認がすべて通ったら、画面を Cloudflare に反映する
 name: check
 
 on:
   push:
     branches: [main]
   pull_request:
+  workflow_dispatch:
 
 permissions:
   contents: read
@@ -42,3 +44,52 @@ jobs:
       - run: npm run check
       # Docker のイメージを作るときと同じまとめ方（server/Dockerfile）
       - run: npm run build
+
+  deploy-client:
+    # Pull Request では動かさない（Secrets を使うのは main だけ）
+    if: github.event_name != 'pull_request' && github.ref == 'refs/heads/main'
+    needs: [client, server]
+    runs-on: ubuntu-latest
+    concurrency:
+      group: deploy-client
+      cancel-in-progress: false
+    defaults:
+      run:
+        working-directory: client
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          fetch-depth: 0
+
+      - name: client/ が変わったか
+        id: changed
+        env:
+          BEFORE: ${{ github.event.before }}
+        run: |
+          if [ -n "$BEFORE" ] && git cat-file -e "$BEFORE^{commit}" 2>/dev/null && git diff --quiet "$BEFORE" HEAD -- .; then
+            echo "client/ は変わっていないので反映しません"
+          else
+            echo "run=true" >> "$GITHUB_OUTPUT"
+          fi
+
+      - uses: actions/setup-node@v4
+        if: steps.changed.outputs.run == 'true'
+        with:
+          node-version: 22
+          cache: npm
+          cache-dependency-path: client/package-lock.json
+
+      - if: steps.changed.outputs.run == 'true'
+        run: npm ci
+
+      - name: Cloudflare に反映
+        if: steps.changed.outputs.run == 'true'
+        env:
+          CLOUDFLARE_API_TOKEN: ${{ secrets.CLOUDFLARE_API_TOKEN }}
+          CLOUDFLARE_ACCOUNT_ID: ${{ secrets.CLOUDFLARE_ACCOUNT_ID }}
+        run: |
+          if [ -z "$CLOUDFLARE_API_TOKEN" ]; then
+            echo "::warning::CLOUDFLARE_API_TOKEN が未登録のため反映していません"
+            exit 0
+          fi
+          npm run deploy

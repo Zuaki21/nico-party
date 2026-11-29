@@ -15,7 +15,8 @@
    案内・利用規約・プライバシーポリシーの文面だけを変えるときは、進めなくてよい（ページを開いて確かめる）
 2. [確認用のコマンド](development.md#確認用のコマンド) を通す
 3. main に push する
-4. **画面**: `cd client && npm run deploy`（ビルドして `wrangler deploy`）
+4. **画面**: `client/` が変わっていて確認がすべて通ると、GitHub Actions（`check` の `deploy-client`）が Cloudflare に反映する。
+   リポジトリの Secrets に `CLOUDFLARE_API_TOKEN` と `CLOUDFLARE_ACCOUNT_ID` が要る。手元から出すときは `cd client && npm run deploy`
 5. **サーバー**（変更があるときだけ）: `deploy/oci/docker-compose.yml`（サーバー本体 + cloudflared）をビルドし直して入れ替える。
    今の本番は OCI の VM 上の Coolify で、Coolify からデプロイする（Webhook は使っていないので、push だけでは反映されない）
 
